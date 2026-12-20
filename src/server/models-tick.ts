@@ -83,7 +83,14 @@ export async function tickModels() {
         log.push(`${r.slug}: queued`);
       } catch (e) {
         await settle(0);
-        await fail(r, String(e).slice(0, 200));
+        const msg = String(e);
+        if (/fal_submit_(401|402|403)/.test(msg)) {
+          // account problem (bad key, no balance): not this resident's fault, so don't use up its retries
+          await db.from("residents").update({ model_status: "none" }).eq("id", r.id);
+          log.push(`fal account: ${msg.slice(0, 160)}`);
+          break;
+        }
+        await fail(r, msg.slice(0, 200));
       }
     }
   }
