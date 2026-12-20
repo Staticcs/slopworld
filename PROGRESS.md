@@ -15,7 +15,7 @@ _Last updated: 2026-12-20_
 | 5 | Character lives (server sim) | Not started. The client sim is shaped for it: deterministic, fixed-step, script-driven. |
 | 6 | Pages | Not started. |
 | 7 | Token launch | Not started. No network, mint or pool decisions made. |
-| 8 | Vercel handoff | Partly done. Builds clean, `.env.example` exists. Deploy blocked: GitHub repo access (see below). |
+| 8 | Vercel handoff | Partly done. Live on Vercel (production), Supabase connected. Remaining: auto-deploy integration, cron/jobs config, rollback guide, preview/production data separation. |
 
 ## Stage 2: what exists
 
@@ -47,8 +47,8 @@ _Last updated: 2026-12-20_
 
 - **Supabase:** connected (project `slopworld`). strings-tonybot was paused at the owner's request to free a free-tier slot (restorable).
 - **OpenRouter:** adapter + `/api/suggest` built (prompt `suggest-v1`, model `google/gemini-3.8-flash`, $2/day cap, 6 req/min/IP). Needs `OPENROUTER_API_KEY` set by the owner in Vercel. The key pasted in chat must be revoked.
-- **GitHub:** local repo has 2 commits. Neither the Claude nor the Vercel GitHub app can see `Staticcs/slopworld` yet.
-- **Vercel:** team `Dev` (`team_XUCiSJEVLZdbF6v3bc6S4ilI`). Project not created yet; it will be git-linked to the repo.
+- **GitHub:** pushed to `Staticcs/slopworld` (public), branch `main`.
+- **Vercel:** project `slopworld` (`prj_6hujOwNc1YhEgZoKsE2j3woXajxu`, team Dev). Production deploy READY at https://slopworld-kappa.vercel.app. `/api/health` reports Supabase reachable (8 residents, 7 districts). Public env vars are set: mode, Supabase URL and publishable key, model, spend cap, jobs switch. Still to do: install the Vercel GitHub integration so pushes auto-deploy (deploys are triggered through the Vercel API until then); the owner adds `OPENROUTER_API_KEY` (and later `SUPABASE_SERVICE_ROLE_KEY`) as Sensitive env vars; Vercel Authentication is on (team default), so visitors must log in until it's turned off.
 
 ## Needs from the owner
 
