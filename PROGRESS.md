@@ -11,11 +11,11 @@ _Last updated: 2026-12-20_
 | 1 | Prove the art direction | **Done, awaiting owner approval.** One plaza, eight residents, the encounter, follow mode, profile panel/sheet, Create button. Screenshots in `docs/screens/`. |
 | 2 | Interactive world | **Partly done.** Plaza scene complete (see below). Still to do: six more districts and portals, a walkable-polygon *editor* (only a read-only debug overlay so far), door/spawn editing, The Factory entry flow. |
 | 3 | Creation studio | Not started. `/create` is an honest entry page: banner, prompt, local suggestions, local draft. No model calls. |
-| 4 | Persistence (Supabase) | Not started. |
+| 4 | Persistence (Supabase) | **Started.** Project `slopworld` (ref `agzayhkypancsnmoguuu`, us-west-1). Schema v1 applied: every table in the brief, uniqueness constraints and RLS. Demo seed loaded (7 districts, 8 residents, 11 relationships, 1 incident, all `is_demo`). `/api/health` reports the connection. Still to do: auth, wallet challenge flow, storage policies, moderation tools, two-account tests. |
 | 5 | Character lives (server sim) | Not started. The client sim is shaped for it: deterministic, fixed-step, script-driven. |
 | 6 | Pages | Not started. |
 | 7 | Token launch | Not started. No network, mint or pool decisions made. |
-| 8 | Vercel handoff | Partly done. Builds clean, `.env.example` exists, no deploy. |
+| 8 | Vercel handoff | Partly done. Builds clean, `.env.example` exists. Deploy blocked: GitHub repo access (see below). |
 
 ## Stage 2: what exists
 
@@ -42,6 +42,13 @@ _Last updated: 2026-12-20_
 | 390×844 | 60 fps | 60 fps | 34–43 fps |
 
   Load to first frame: 2.2–3.2 s locally. The 200-resident simulation step costs < 4 ms/frame (unit test).
+
+## Connections (2026-12-20)
+
+- **Supabase:** connected (project `slopworld`). strings-tonybot was paused at the owner's request to free a free-tier slot (restorable).
+- **OpenRouter:** adapter + `/api/suggest` built (prompt `suggest-v1`, model `google/gemini-3.8-flash`, $2/day cap, 6 req/min/IP). Needs `OPENROUTER_API_KEY` set by the owner in Vercel. The key pasted in chat must be revoked.
+- **GitHub:** local repo has 2 commits. Neither the Claude nor the Vercel GitHub app can see `Staticcs/slopworld` yet.
+- **Vercel:** team `Dev` (`team_XUCiSJEVLZdbF6v3bc6S4ilI`). Project not created yet; it will be git-linked to the repo.
 
 ## Needs from the owner
 
