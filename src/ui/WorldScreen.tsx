@@ -1,6 +1,9 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { WorldEngine } from "@/world/engine";
+import type { World3DEngine, ModelInfo } from "@/world3d/engine3d";
+
+type Engine = WorldEngine | World3DEngine;
 import type { FeedItem } from "@/world/sim";
 import { INCIDENTS, allResidents, addLaunched, byId, fromRow, type LaunchedRow, type ResidentDef } from "@/world/residents";
 import { ASSETS } from "@/world/assets";
@@ -10,10 +13,34 @@ type Sheet = "peek" | "half" | "full";
 // evaluated lazily: the preview entry sets this flag after module imports are hoisted
 const isPreview = () => typeof window !== "undefined" && (window as unknown as { __SLOP_PREVIEW__?: boolean }).__SLOP_PREVIEW__ === true;
 
+// Real 3D models arrive from the server as fal.ai finishes them; keep the queue moving while any are pending.
+async function pollModels(eng: World3DEngine, alive: () => boolean) {
+  const started = Date.now();
+  let lastTick = 0;
+  while (alive() && Date.now() - started < 15 * 60 * 1000) {
+    try {
+      const res = await fetch("/api/models", { cache: "no-store" });
+      if (res.ok) {
+        const { enabled, models } = (await res.json()) as { enabled: boolean; models: ModelInfo[] };
+        eng.setModels(models);
+        const pending = models.some((m) => m.status !== "ready" && m.status !== "failed");
+        if (!enabled || !pending) return;
+        if (document.visibilityState === "visible" && Date.now() - lastTick > 25000) {
+          lastTick = Date.now();
+          void fetch("/api/models/tick", { method: "POST" }).catch(() => {});
+        }
+      }
+    } catch {
+      /* offline: cutouts stay */
+    }
+    await new Promise((r) => setTimeout(r, 20000));
+  }
+}
+
 export default function WorldScreen() {
   const hostRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
-  const engineRef = useRef<WorldEngine | null>(null);
+  const engineRef = useRef<Engine | null>(null);
   const [ready, setReady] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [following, setFollowing] = useState(false);
@@ -36,9 +63,12 @@ export default function WorldScreen() {
     const params = new URLSearchParams(window.location.search);
     const stress = Number(params.get("residents") || 0) || undefined;
     (async () => {
-      const { WorldEngine } = await import("@/world/engine");
+      // the little-planet 3D world; the flat 2D map stays available with ?2d=1 or without WebGL2
+      const mod3d = params.get("2d") === "1" || isPreview() ? null : await import("@/world3d/engine3d");
+      const use3d = !!mod3d && mod3d.webgl2Supported();
+      const Ctor = use3d ? mod3d!.World3DEngine : (await import("@/world/engine")).WorldEngine;
       if (!alive || !hostRef.current || !overlayRef.current) return;
-      const eng = new WorldEngine(
+      const eng: Engine = new Ctor(
         {
           onSelect: (k) => {
             setSelected(k);
@@ -80,7 +110,8 @@ export default function WorldScreen() {
       if (r) eng.select(r, true);
       eng.replay();
       setReplaying(true);
-      (window as unknown as { __slopEngine: WorldEngine }).__slopEngine = eng;
+      (window as unknown as { __slopEngine: Engine }).__slopEngine = eng;
+      if (use3d && !isPreview()) void pollModels(eng as World3DEngine, () => alive);
     })();
     return () => {
       alive = false;

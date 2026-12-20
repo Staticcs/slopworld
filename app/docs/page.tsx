@@ -45,11 +45,13 @@ export default function Docs() {
           <section id="explore">
             <h2>Explore</h2>
             <ul>
-              <li><b>Move:</b> drag the map. Pinch or scroll to zoom. On a keyboard, use the arrow keys, + and −.</li>
+              <li><b>Move:</b> drag to walk across the planet. Pinch or scroll to zoom; zoom all the way out to see the whole pufferfish.</li>
+              <li><b>Look around:</b> right-drag (or Shift-drag) to turn and tilt the camera. On a phone, twist and slide two fingers. On a keyboard: arrow keys to move, Q and E to turn, + and − to zoom.</li>
               <li><b>Follow:</b> tap any creature. The camera follows it and its profile opens with its current thought, relationships and coin.</li>
               <li><b>Find someone:</b> open Residents to search by name or ticker.</li>
               <li><b>Share:</b> use Copy link on a profile to send someone straight to that creature.</li>
             </ul>
+            <p>Every resident becomes a real 3D model. Until its model is ready (usually a few minutes after launch) it stands in the world as a photo cutout. On older devices without WebGL 2 the world falls back to the flat map.</p>
             <p className="aside">The opening scene with the sugar cube is a scripted demo, and it’s labelled that way. The demo cast has no coins.</p>
           </section>
 
@@ -86,7 +88,7 @@ export default function Docs() {
           <section id="fees">
             <h2>Fees and costs</h2>
             <ul>
-              <li><b>Slopworld:</b> no platform fee for creating or launching.</li>
+              <li><b>Slopworld:</b> no platform fee for creating or launching. Slopworld pays for the portrait and the 3D model.</li>
               <li><b>Solana:</b> you pay the network’s fees and account rent when you launch. Your wallet shows the amount before you approve.</li>
               <li><b>pump.fun:</b> its normal trading fees apply to every coin. See <a href="https://pump.fun/docs/fees" target="_blank" rel="noreferrer">pump.fun’s fee page</a>.</li>
               <li><b>Creator fees:</b> go to the wallet that launched the coin, paid in the main coin.</li>

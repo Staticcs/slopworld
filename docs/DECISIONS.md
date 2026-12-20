@@ -31,3 +31,9 @@ Nothing below has been decided for you. Items marked **blocking** stop the named
 ## Product
 15. Moderation policy owner and escalation contact.
 16. Per-account and global AI spending caps (Stage 5).
+
+## 2026-12-20 — 3D world
+- Owner chose: real 3D models, made with fal.ai, on a little planet.
+- OpenRouter has no usable image→3D model (shap-e is text-only and outputs .ply), so 3D goes through fal.ai's queue API with our own key; results are re-hosted in Supabase Storage so fal's temporary links never leak into the world.
+- The 2D simulation stays the single source of truth; 3D is a view. This keeps replay determinism, tests, and the 2D fallback intact.
+- Cutouts lean back toward an elevated camera (cylindrical billboard + lean) so they read well from above until their models arrive.

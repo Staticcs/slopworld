@@ -1,5 +1,6 @@
 // POST /api/launch/confirm {draftId, signature} → verifies on-chain, then admits the resident to the world (once).
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { tickModels } from "@/server/models-tick";
 import { serviceDb } from "@/server/supabase";
 import { verifyLaunch, mainMint } from "@/server/solana";
 import { publicUrl } from "@/server/storage";
@@ -41,5 +42,6 @@ export async function POST(req: Request) {
     idempotency_key: `arrival:${draft.mint}`, kind: "arrival", location_id: "the-factory", participants: [resident.id],
     beat: `${c.name} arrives through The Factory.`, lines: [{ speakerId: slug, text: c.firstEncounter.slice(0, 85) }],
   });
+  after(() => tickModels().catch(() => {})); // start building the 3D model right away
   return done();
 }

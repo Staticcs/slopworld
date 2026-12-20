@@ -1,0 +1,21 @@
+import { chromium } from "playwright-core";
+const [w, h, mobile, name, script] = [Number(process.argv[2]), Number(process.argv[3]), process.argv[4] === "1", process.argv[5], process.argv[6] || ""];
+const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile });
+const p = await ctx.newPage();
+const errs = [];
+p.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") errs.push(m.text().slice(0, 200)); });
+p.on("pageerror", (e) => errs.push("PAGE " + e.message));
+await p.goto("http://localhost:3123/" + (process.argv[7] || ""), { waitUntil: "load" });
+await p.waitForFunction(() => window.__slopEngine && window.__slopEngine.views?.size > 0 && window.__slop !== undefined || (window.__slopEngine && window.__slopEngine.stats), null, { timeout: 120000 });
+await p.waitForFunction(() => window.__slopEngine?.sim, null, { timeout: 120000 });
+await p.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important}" });
+await p.evaluate(() => { window.__slopEngine.paused = true; });
+const pre = process.argv[8];
+if (pre) { await p.evaluate(new Function(pre)); await p.waitForTimeout(600); }
+await p.evaluate(new Function(script));
+await p.waitForTimeout(300);
+await p.screenshot({ path: `/tmp/shots/${name}.jpg`, quality: 85 });
+console.log(JSON.stringify(await p.evaluate(() => ({ kind: window.__slopEngine.kind, t: window.__slopEngine.sim.time, cam: window.__slopEngine.cam, stats: window.__slopEngine.stats }))));
+console.log(errs.slice(0, 8).join("\n"));
+await browser.close();

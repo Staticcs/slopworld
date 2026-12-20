@@ -138,3 +138,25 @@ describe("assets", () => {
     }
   });
 });
+
+describe("planet projection", () => {
+  it("round-trips map points and preserves distance from the crown centre", async () => {
+    const { mapToUnit, unitToMap, R, CX, CY } = await import("@/world3d/projection");
+    for (const [x, y] of [[1650, 1250], [860, 1170], [2470, 1282], [100, 100], [3500, 2300]]) {
+      const u = mapToUnit(x, y);
+      expect(Math.hypot(...u)).toBeCloseTo(1, 6);
+      const [bx, by] = unitToMap(u);
+      expect(bx).toBeCloseTo(x, 3);
+      expect(by).toBeCloseTo(y, 3);
+      const arc = Math.acos(u[1]) * R;
+      expect(arc).toBeCloseTo(Math.hypot(x - CX, y - CY), 3);
+    }
+  });
+  it("puts the plaza near the north pole and map +y toward +Z", async () => {
+    const { mapToUnit } = await import("@/world3d/projection");
+    const plaza = mapToUnit(1650, 1250);
+    expect(plaza[1]).toBeGreaterThan(0.98);
+    const south = mapToUnit(1760, 2000);
+    expect(south[2]).toBeGreaterThan(0.4);
+  });
+});

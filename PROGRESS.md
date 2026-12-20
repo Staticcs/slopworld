@@ -58,3 +58,11 @@ _Last updated: 2026-12-20_
 ## Needs from the owner
 
 See `docs/DECISIONS.md`. In short: approve or redirect the art direction; pick the image model and budget; supply licence terms for the banner/logo; set up GitHub/Supabase/Vercel; and make all token decisions (Stage 7).
+
+## 3D little planet (2026-12-20)
+- The world is now 3D (Three.js): Slop City is wrapped onto the mossy crown of a pufferfish planet with glossy eyes, lips, fins, spines, an atmosphere, a dust ring, stars and a sun flare. Zoom out to orbit the whole planet; the opening shot flies in from space.
+- The simulation is unchanged: 2D map coordinates are wrapped onto the sphere with an azimuthal-equidistant projection (`src/world3d/projection.ts`, unit-tested).
+- Residents become real 3D models through fal.ai (Hunyuan3D v3 image→3D). Each model is simplified to ~24k triangles, textures to 1024 WebP, meshopt-compressed, stored in the `slop` bucket (`models/<slug>/…glb`). Until a model is ready the creature stands as a photo cutout that turns toward the camera.
+- Jobs: `/api/models/tick` advances at most 3 jobs at once with a daily cap (`SLOP_3D_DAILY_CAP_USD`, default $10, estimate $0.525/model). It runs after each launch, from open world pages while models are pending, and from a daily Vercel cron.
+- Fallback: `?2d=1` or no WebGL 2 → the flat 2D map. The single-file preview stays 2D.
+- Owner action: add `FAL_KEY` (Sensitive) in Vercel. Without it the cutouts simply stay.

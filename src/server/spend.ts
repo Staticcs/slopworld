@@ -7,7 +7,7 @@ export const ipHash = (ip: string) => createHash("sha256").update(`slop:${ip}`).
 
 export class CapReached extends Error {}
 
-export async function spendToday(kind: "text" | "image" | null, ip?: string) {
+export async function spendToday(kind: "text" | "image" | "3d" | null, ip?: string) {
   const db = serviceDb();
   if (!db) return null;
   const { data, error } = await db.rpc("spend_today", { k: kind, ip: ip ?? null });
@@ -17,7 +17,7 @@ export async function spendToday(kind: "text" | "image" | null, ip?: string) {
 }
 
 /** Reserve an estimated cost; returns a settle function that records the actual cost. */
-export async function reserve(kind: "text" | "image", estimateUsd: number, capUsd: number, ip?: string, perIpLimit?: number) {
+export async function reserve(kind: "text" | "image" | "3d", estimateUsd: number, capUsd: number, ip?: string, perIpLimit?: number) {
   const db = serviceDb();
   if (!db) throw new CapReached("ledger_not_configured"); // never spend without a durable ledger
   const all = await spendToday(kind);

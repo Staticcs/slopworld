@@ -349,7 +349,7 @@ export default function Studio() {
           {step === 5 && s.launch && c && (
             <div className="launchbox done">
               <h1>{c.name} is alive.</h1>
-              <p>${c.ticker} is live on pump.fun, paired to <span className="mono">{pairLabel}</span>. {c.name} is walking in through The Factory road now.</p>
+              <p>${c.ticker} is live on pump.fun, paired to <span className="mono">{pairLabel}</span>. {c.name} is walking in through The Factory road now, as a photo cutout at first. A full 3D model is being built and swaps in on its own in a few minutes.</p>
               <p className="mono small">{s.launch.mint}</p>
               <div className="actions">
                 <a className="primary" href={`/?r=${s.launch.slug}`}>Find {c.name} in Slop City</a>
