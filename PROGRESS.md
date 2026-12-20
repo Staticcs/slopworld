@@ -48,7 +48,7 @@ _Last updated: 2026-12-20_
 - **Supabase:** connected (project `slopworld`). strings-tonybot was paused at the owner's request to free a free-tier slot (restorable).
 - **OpenRouter:** adapter + `/api/suggest` built (prompt `suggest-v1`, model `google/gemini-3.8-flash`, $2/day cap, 6 req/min/IP). Needs `OPENROUTER_API_KEY` set by the owner in Vercel. The key pasted in chat must be revoked.
 - **GitHub:** pushed to `Staticcs/slopworld` (public), branch `main`.
-- **Vercel:** project `slopworld` (`prj_6hujOwNc1YhEgZoKsE2j3woXajxu`, team Dev). Production deploy READY at https://slopworld-kappa.vercel.app. `/api/health` reports Supabase reachable (8 residents, 7 districts). Public env vars are set: mode, Supabase URL and publishable key, model, spend cap, jobs switch. Still to do: install the Vercel GitHub integration so pushes auto-deploy (deploys are triggered through the Vercel API until then); the owner adds `OPENROUTER_API_KEY` (and later `SUPABASE_SERVICE_ROLE_KEY`) as Sensitive env vars; Vercel Authentication is on (team default), so visitors must log in until it's turned off.
+- **Vercel:** project `slopworld` (`prj_6hujOwNc1YhEgZoKsE2j3woXajxu`, team Dev). Production at **https://slopverse.fun** (public; custom domain bypasses team auth) and slopworld-kappa.vercel.app (Vercel login). `/api/health` reports Supabase reachable (8 residents, 7 districts). Public env vars are set: mode, Supabase URL and publishable key, model, spend cap, jobs switch. `OPENROUTER_API_KEY` and `SUPABASE_SERVICE_ROLE_KEY` set by the owner (production, Sensitive); health reports OpenRouter active. Vercel's GitHub integration is installed, but the project still needs **Settings → Git → Connect** to Staticcs/slopworld before pushes auto-deploy.
 
 ## Needs from the owner
 
