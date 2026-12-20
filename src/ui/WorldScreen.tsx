@@ -236,7 +236,7 @@ export default function WorldScreen() {
 
         {hint && !selected && (
           <button type="button" className="hint" onClick={() => setHint(false)}>
-            <b>Tap a creature</b> to follow it · drag to look around
+            <b>Zoom in</b> to visit Slop City · tap a creature to follow it
           </button>
         )}
 
@@ -261,7 +261,7 @@ export default function WorldScreen() {
         <div className="controls" role="toolbar" aria-label="Map controls">
           <button type="button" onClick={() => engineRef.current?.zoomBy(1.25)} aria-label="Zoom in"><Icon name="plus" /></button>
           <button type="button" onClick={() => engineRef.current?.zoomBy(0.8)} aria-label="Zoom out"><Icon name="minus" /></button>
-          <button type="button" onClick={() => engineRef.current?.home()} aria-label="Back to the plaza"><Icon name="home" /></button>
+          <button type="button" onClick={() => engineRef.current?.home()} aria-label="Show the whole planet"><Icon name="home" /></button>
           <button
             type="button"
             className={following ? "is-on" : ""}

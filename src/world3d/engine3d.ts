@@ -24,7 +24,7 @@ const FACES: Record<string, 1 | -1> = { shrimplift: 1, toastcat: 1, goosegt: -1,
 const TINES = { x: 0.86, y: 0.86 };
 const SUN = new THREE.Vector3(0.5, 0.62, 0.62).normalize();
 const FOV = 38;
-const D_MIN = 230, D_MAX = 7200;
+const D_MIN = 230, D_MAX = 15000;
 const SURFACE = R + 0.6;
 
 export function webgl2Supported() {
@@ -116,6 +116,8 @@ export class World3DEngine {
   private vw = 1;
   private vh = 1;
   private lastT = 0;
+  /** Slow idle turn of the whole planet until the visitor interacts. */
+  spinning = false;
   private cleanup: (() => void)[] = [];
   private destroyed = false;
   private ready = false;
@@ -192,12 +194,6 @@ export class World3DEngine {
     this.cleanup.push(() => ro.disconnect());
     resize();
     this.home(true);
-    if (!this.reducedMotion) {
-      // arrive from space: the whole planet first, then down to the plaza
-      const target = { ...this.cam };
-      Object.assign(this.cam, { dist: 6400, tilt: 0.12, yaw: -0.5 });
-      this.fly = { x: target.x, y: target.y, dist: target.dist, tilt: target.tilt, yaw: target.yaw, k: 0.35 };
-    }
     this.lastT = performance.now();
     r.setAnimationLoop((now: number) => {
       const dt = Math.min(0.05, Math.max(0, (now - this.lastT) / 1000));
@@ -574,9 +570,12 @@ export class World3DEngine {
   }
 
   // ---------- camera ----------
+  /** Opening shot: the whole pufferfish planet, face toward the camera. */
   home(instant = false) {
-    const vw = this.vw;
-    const t = vw < 640 ? { x: 1200, y: 1215, dist: 1750, tilt: 0.7 } : vw < 1100 ? { x: 1520, y: 1200, dist: 1150, tilt: 0.98 } : { x: 1590, y: 1210, dist: 980, tilt: 1.0 };
+    const aspect = this.vw / Math.max(1, this.vh);
+    const dist = aspect < 0.7 ? 12500 : aspect < 1.2 ? 8800 : 6600;
+    const t = { x: CX, y: CY, dist, tilt: 0.98 };
+    this.spinning = !this.reducedMotion;
     this.setFollow(false);
     if (instant || this.reducedMotion) Object.assign(this.cam, t, { yaw: 0 });
     else this.fly = { ...t, yaw: 0, k: 1 };
@@ -584,6 +583,7 @@ export class World3DEngine {
 
   zoomBy(f: number) {
     this.fly = null;
+    this.spinning = false;
     this.cam.dist = THREE.MathUtils.clamp(this.cam.dist / f, D_MIN, D_MAX);
   }
 
@@ -596,6 +596,7 @@ export class World3DEngine {
 
   setFollow(on: boolean) {
     const next = on && !!this.selected;
+    if (next) this.spinning = false;
     if (next !== this.following) {
       this.following = next;
       this.ev.onFollow?.(next);
@@ -676,6 +677,7 @@ export class World3DEngine {
     };
     const ctx = (e: Event) => e.preventDefault();
     const down = (e: PointerEvent) => {
+      this.spinning = false;
       el.setPointerCapture(e.pointerId);
       this.pointers.set(e.pointerId, { ...local(e), button: e.button === 2 || e.shiftKey ? 2 : 0 });
       this.dragDist = 0;
@@ -731,6 +733,7 @@ export class World3DEngine {
     };
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
+      this.spinning = false;
       this.fly = null;
       this.cam.dist = THREE.MathUtils.clamp(this.cam.dist * Math.exp(e.deltaY * 0.0015), D_MIN, D_MAX);
     };
@@ -751,6 +754,7 @@ export class World3DEngine {
   }
 
   key(k: string, shift = false): boolean {
+    this.spinning = false;
     const step = shift ? 220 : 90;
     switch (k) {
       case "ArrowLeft": case "a": this.pan(step, 0); break;
@@ -841,6 +845,7 @@ export class World3DEngine {
       f.k = Math.min(1, f.k + dt * 0.5);
       if (Math.abs(f.dist - this.cam.dist) < 2 && Math.abs(f.x - this.cam.x) < 1 && Math.abs(f.tilt - this.cam.tilt) < 0.002) this.fly = null;
     }
+    if (this.spinning && !this.following && !this.fly) this.cam.yaw += dt * 0.07;
     this.placeCamera();
 
     const camPos = this.camera.position;
@@ -1063,7 +1068,8 @@ export class World3DEngine {
   private updateBubbles() {
     const live = new Set<string>();
     const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
-    const bubbles = [...this.sim.bubbles].sort((p, q) => q.prio - p.prio);
+    // speech bubbles only once you're down in the city
+    const bubbles = this.cam.dist > 2600 ? [] : [...this.sim.bubbles].sort((p, q) => q.prio - p.prio);
     for (const b of bubbles) {
       const v = this.views.get(b.actor);
       if (!v || !v.visible) continue;
