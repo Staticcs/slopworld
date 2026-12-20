@@ -9,7 +9,7 @@ type Character = {
   occupation: string; home: string; thought: string; firstEncounter: string; size: "small" | "medium" | "large";
   locomotion: string; identityAnchors: string[];
 };
-type Pair = { configured: boolean; launchesEnabled: boolean; ok?: boolean; mint?: string; source?: string; error?: string; network?: string; newCoinDepth?: number | null };
+type Pair = { configured: boolean; launchesEnabled: boolean; waitingForMainCoin?: boolean; ok?: boolean; mint?: string; source?: string; error?: string; network?: string; newCoinDepth?: number | null };
 type Review = {
   network: string; program: string; name: string; symbol: string; mint: string; creator: string; pairedTo: string;
   metadataUri: string; image: string; priorityFeeSol: number; computeUnits: number | null; devBuy: string; irreversible: string;
@@ -286,7 +286,11 @@ export default function Studio() {
               <div className="launchbox">
                 <h2>Launch {c ? `$${c.ticker}` : ""} on pump.fun</h2>
                 {!pair && <p className="note">Checking the pair…</p>}
-                {pair && !pair.launchesEnabled && <p className="note">Launching is off right now{pair.error ? ` (${pair.error})` : ""}.</p>}
+                {pair && !pair.launchesEnabled && (pair.waitingForMainCoin ? (
+                  <p className="note">Launching opens the moment the main coin (<span className="mono" title={pair.mint}>{pairLabel}</span>) is live on pump.fun. Your slop is saved here, so come back and launch it then.</p>
+                ) : (
+                  <p className="note">Launching is off right now{pair.error ? ` (${pair.error})` : ""}.</p>
+                ))}
                 {pair?.launchesEnabled && (
                   <>
                     <p className="note">Paired to <span className="mono" title={pair.mint}>{pairLabel}</span> instead of SOL. Your wallet creates the coin and pays the Solana network fees. Creator fees go to you, paid in the paired coin.</p>
