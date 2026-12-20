@@ -1,0 +1,48 @@
+# Slopworld progress
+
+**Resume:** read this file, `art/ART-REQUESTS.md`, `docs/DECISIONS.md` and the brief in `reference/` (keep it out of the shipped app). Re-run the checks under "Evidence", fix any gaps, then continue from the first unfinished stage.
+
+_Last updated: 2026-12-20_
+
+## Stage status
+
+| # | Stage | Status |
+|---|---|---|
+| 1 | Prove the art direction | **Done, awaiting owner approval.** One plaza, eight residents, the encounter, follow mode, profile panel/sheet, Create button. Screenshots in `docs/screens/`. |
+| 2 | Interactive world | **Partly done.** Plaza scene complete (see below). Still to do: six more districts and portals, a walkable-polygon *editor* (only a read-only debug overlay so far), door/spawn editing, The Factory entry flow. |
+| 3 | Creation studio | Not started. `/create` is an honest entry page: banner, prompt, local suggestions, local draft. No model calls. |
+| 4 | Persistence (Supabase) | Not started. |
+| 5 | Character lives (server sim) | Not started. The client sim is shaped for it: deterministic, fixed-step, script-driven. |
+| 6 | Pages | Not started. |
+| 7 | Token launch | Not started. No network, mint or pool decisions made. |
+| 8 | Vercel handoff | Partly done. Builds clean, `.env.example` exists, no deploy. |
+
+## Stage 2: what exists
+
+- `/`: client-only PixiJS scene, mounted once and kept alive across panel changes.
+- Layers: ground tiles → fx → shadows → depth-sorted actors (plus the bridge-rail occluder) → selection ring → debug.
+- World coordinates throughout (`src/world/map.ts`). Walkable data is exported with the painting (`walk.json`), so the paths always match the pixels.
+- Motion types: wheels, feet, hover, hop, shuffle and tentacles, with idle pauses, tweened turning, reactions (surprise/shake/hop), and shadows that follow the feet (hoverers cast a smaller, breathing shadow).
+- Input: mouse drag, pinch, wheel (zooms around the cursor), keyboard (arrows/WASD, + −, 0, F, G, Esc), home, follow, `?r=<id>` deep links.
+- At most 3 speech bubbles, collision-nudged HTML. Searchable HTML list of residents and events.
+- Culling, `?residents=N` stress mode, `?debug=1` overlay (paths, nav graph, building lots, foot anchors, occluder line).
+- Reduced motion: no bob/sway/particles, the camera snaps instead of easing.
+- Ambient life: nav-graph wandering, lanes, giving way to others, keeping clear of the replay stage, relationship-aware chatter.
+
+## Evidence (2026-12-20)
+
+- `npm run typecheck`: pass. `npm test`: 14/14 pass. These cover walkable nodes and edges, every replay leg on paving, determinism, frame-rate independence, feet on paths over 5 simulated minutes, bubble cap, staging, camera bounds/zoom, and sprite anchors.
+- `npm run build`: pass (Next 16.5.3, Turbopack). Browser console: no errors in any screenshot run.
+- Screenshots: `docs/screens/desktop-*.jpg` (1440×900), `phone-*.jpg` (390×844 @2x), `residents-64px.jpg` (all eight read as animal plus object at 64 px; Bananaffe is the thinnest silhouette).
+- Frame rate (`node scripts/perf.mjs`, headless Chrome, **software renderer, 2 CPU cores, no GPU**, so real devices will be faster; untested on hardware):
+
+| Viewport | 3 | 30 | 200 residents |
+|---|---|---|---|
+| 1440×900 | 22 fps | 19 fps | 11–15 fps |
+| 390×844 | 60 fps | 60 fps | 34–43 fps |
+
+  Load to first frame: 2.2–3.2 s locally. The 200-resident simulation step costs < 4 ms/frame (unit test).
+
+## Needs from the owner
+
+See `docs/DECISIONS.md`. In short: approve or redirect the art direction; pick the image model and budget; supply licence terms for the banner/logo; set up GitHub/Supabase/Vercel; and make all token decisions (Stage 7).

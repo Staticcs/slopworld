@@ -1,0 +1,74 @@
+{
+ "shrimplift": {
+  "w": 468,
+  "h": 555,
+  "anchor": [
+   0.6,
+   0.969
+  ],
+  "motion": "wheels"
+ },
+ "toastcat": {
+  "w": 327,
+  "h": 378,
+  "anchor": [
+   0.444,
+   0.971
+  ],
+  "motion": "feet"
+ },
+ "hippo": {
+  "w": 237,
+  "h": 206,
+  "anchor": [
+   0.685,
+   1.287
+  ],
+  "motion": "hover"
+ },
+ "frogburger": {
+  "w": 310,
+  "h": 374,
+  "anchor": [
+   0.531,
+   0.971
+  ],
+  "motion": "hop"
+ },
+ "bananaffe": {
+  "w": 245,
+  "h": 383,
+  "anchor": [
+   0.62,
+   0.945
+  ],
+  "motion": "shuffle"
+ },
+ "goosegt": {
+  "w": 396,
+  "h": 340,
+  "anchor": [
+   0.603,
+   0.974
+  ],
+  "motion": "wheels"
+ },
+ "discopus": {
+  "w": 424,
+  "h": 610,
+  "anchor": [
+   0.653,
+   0.992
+  ],
+  "motion": "tentacles"
+ },
+ "cow": {
+  "w": 182,
+  "h": 106,
+  "anchor": [
+   0.445,
+   0.962
+  ],
+  "motion": "feet"
+ }
+}

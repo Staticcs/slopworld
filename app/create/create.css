@@ -1,0 +1,22 @@
+.create { min-height: 100%; background: var(--space); overflow: auto; position: fixed; inset: 0; }
+.create__top { position: absolute; z-index: 2; top: 0; left: 0; right: 0; padding: 14px 16px; }
+.create__back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; background: rgba(5,7,15,.7); border: 1px solid var(--line); text-decoration: none; font-weight: 700; }
+.create__banner { position: relative; }
+.create__banner img { width: 100%; height: auto; max-height: 46vh; object-fit: cover; object-position: center 40%; }
+.create__banner::after { content: ""; position: absolute; inset: auto 0 0; height: 40%; background: linear-gradient(transparent, var(--space)); }
+.create__main { position: relative; max-width: 760px; margin: -40px auto 0; padding: 0 20px 60px; }
+.create h1 { font-family: var(--display); font-weight: 800; font-size: clamp(32px, 5vw, 52px); line-height: 1; letter-spacing: -0.015em; margin: 0 0 22px; }
+.create__ideas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.create__ideas button { text-align: left; padding: 14px; border-radius: 16px; background: var(--space-2); border: 1px solid var(--line); min-height: 110px; display: grid; align-content: start; gap: 6px; }
+.create__ideas button:hover { border-color: rgba(255,162,58,.5); }
+.create__ideas b { font-family: var(--display); font-size: 19px; color: var(--sun); line-height: 1.05; }
+.create__ideas span { font-size: 14.5px; color: var(--text); line-height: 1.35; }
+.create__row { margin: 14px 0; }
+.surprise { min-height: 52px; padding: 0 26px; border-radius: 999px; background: var(--sun); color: var(--ink); border: 0; font-family: var(--display); font-weight: 800; font-size: 19px; }
+.create__field { display: grid; gap: 6px; margin-top: 10px; }
+.create__field span { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.create__field textarea { width: 100%; padding: 14px; border-radius: 14px; background: var(--space-2); border: 1px solid var(--line); color: var(--text); font-size: 16px; resize: vertical; }
+.save { min-height: 46px; padding: 0 18px; border-radius: 14px; background: rgba(255,236,214,.06); border: 1px solid var(--line); font-weight: 700; }
+.save:disabled { opacity: .5; }
+.create__note { color: var(--muted); font-size: 14px; line-height: 1.5; border-top: 1px solid var(--line); padding-top: 14px; }
+@media (max-width: 760px) { .create__ideas { grid-template-columns: 1fr; } .create__ideas button { min-height: 0; } }

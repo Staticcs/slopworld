@@ -1,0 +1,223 @@
+{
+ "version": 1,
+ "updated": "2026-12-20",
+ "assets": [
+  {
+   "id": "brand.logo",
+   "file": "public/art/brand/slopworld-logo.png",
+   "dims": [
+    1254,
+    1254
+   ],
+   "source": "Owner-supplied (chat upload 2026-12-20)",
+   "license": "Owner's own artwork; licence terms to be confirmed by owner",
+   "status": "approved-original",
+   "placement": "Top bar mark (192 px webp derivative), favicon (64 px)",
+   "notes": "Kept intact. Derivatives: logo-192.webp, logo-64.png, portrait-backdrop.webp (top-left sun-flare crop)."
+  },
+  {
+   "id": "brand.banner",
+   "file": "public/art/brand/slopworld-banner.png",
+   "dims": [
+    2172,
+    724
+   ],
+   "source": "Owner-supplied (chat upload 2026-12-20)",
+   "license": "Owner's own artwork; licence terms to be confirmed by owner",
+   "status": "approved-original",
+   "placement": "/create header and preview welcome card",
+   "notes": "Kept intact. Also the source of the eight temporary resident cutouts."
+  },
+  {
+   "id": "map.slop-city-ground",
+   "file": "public/art/map/slop-city-ground_{i}_{j}.webp",
+   "dims": [
+    3600,
+    2400
+   ],
+   "tiles": "2x2 of 1800x1200",
+   "source": "Procedurally painted by scripts/art/ground.py (seed 7); no AI model, no third-party imagery",
+   "license": "Project-owned",
+   "status": "proof-v1 \u2014 awaiting owner approval",
+   "placement": "World layer 0 at (0,0); walkable data exported to src/world/walk.json",
+   "notes": "Mossy crown of the pufferfish planet: plaza r=360 at (1650,1250), four 230-wide paths, strawberry-milk river with a spring pond, cream bridge, waterfall off the rim at (2682,2171), thorny skin edge fading to space. Building lots reserved at top-left, top-right, lower-right."
+  },
+  {
+   "id": "prop.sugar-cube",
+   "file": "public/art/props/sugar-cube.png",
+   "dims": [
+    96,
+    96
+   ],
+   "source": "Procedural (Stage 1 asset script)",
+   "license": "Project-owned",
+   "status": "temporary",
+   "placement": "Carried on Shrimplift's tines; delivered prop at foot y"
+  },
+  {
+   "id": "prop.bridge-rail-front",
+   "file": "public/art/props/bridge-rail-front.png",
+   "dims": [
+    450,
+    46
+   ],
+   "source": "Lifted from the ground painting",
+   "license": "Project-owned",
+   "status": "proof-v1",
+   "placement": "Foreground occluder; zIndex = foot line 1386",
+   "notes": "Hides feet of residents crossing the bridge."
+  },
+  {
+   "id": "resident.shrimplift.world",
+   "name": "Shrimplift Romano",
+   "file": "public/art/residents/shrimplift/world.webp",
+   "dims": [
+    468,
+    555
+   ],
+   "groundPoint": [
+    0.6,
+    0.969
+   ],
+   "motion": "wheels",
+   "source": "Cut out of the owner's banner (or logo, for The Cow) with rembg isnet-general-use + manual cleanup (scripts/art/cut.py, finish.py)",
+   "license": "Derived from owner's artwork",
+   "status": "TEMPORARY stand-in \u2014 replace with a full-resolution portrait + cutout (art/ART-REQUESTS.md)",
+   "placement": "World actor layer, anchored at groundPoint (fraction of width/height)",
+   "knownIssues": "Low source resolution (banner native)"
+  },
+  {
+   "id": "resident.toastcat.world",
+   "name": "Toasted Earl",
+   "file": "public/art/residents/toastcat/world.webp",
+   "dims": [
+    327,
+    378
+   ],
+   "groundPoint": [
+    0.444,
+    0.971
+   ],
+   "motion": "feet",
+   "source": "Cut out of the owner's banner (or logo, for The Cow) with rembg isnet-general-use + manual cleanup (scripts/art/cut.py, finish.py)",
+   "license": "Derived from owner's artwork",
+   "status": "TEMPORARY stand-in \u2014 replace with a full-resolution portrait + cutout (art/ART-REQUESTS.md)",
+   "placement": "World actor layer, anchored at groundPoint (fraction of width/height)",
+   "knownIssues": "Low source resolution (banner native)"
+  },
+  {
+   "id": "resident.hippo.world",
+   "name": "Hippocrates",
+   "file": "public/art/residents/hippo/world.webp",
+   "dims": [
+    237,
+    206
+   ],
+   "groundPoint": [
+    0.685,
+    1.287
+   ],
+   "motion": "hover",
+   "source": "Cut out of the owner's banner (or logo, for The Cow) with rembg isnet-general-use + manual cleanup (scripts/art/cut.py, finish.py)",
+   "license": "Derived from owner's artwork",
+   "status": "TEMPORARY stand-in \u2014 replace with a full-resolution portrait + cutout (art/ART-REQUESTS.md)",
+   "placement": "World actor layer, anchored at groundPoint (fraction of width/height)",
+   "knownIssues": "Ground point is a shadow point below the body (hovering)"
+  },
+  {
+   "id": "resident.frogburger.world",
+   "name": "Big Ribbit",
+   "file": "public/art/residents/frogburger/world.webp",
+   "dims": [
+    310,
+    374
+   ],
+   "groundPoint": [
+    0.531,
+    0.971
+   ],
+   "motion": "hop",
+   "source": "Cut out of the owner's banner (or logo, for The Cow) with rembg isnet-general-use + manual cleanup (scripts/art/cut.py, finish.py)",
+   "license": "Derived from owner's artwork",
+   "status": "TEMPORARY stand-in \u2014 replace with a full-resolution portrait + cutout (art/ART-REQUESTS.md)",
+   "placement": "World actor layer, anchored at groundPoint (fraction of width/height)",
+   "knownIssues": "Low source resolution (banner native)"
+  },
+  {
+   "id": "resident.bananaffe.world",
+   "name": "Bananaffe",
+   "file": "public/art/residents/bananaffe/world.webp",
+   "dims": [
+    245,
+    383
+   ],
+   "groundPoint": [
+    0.62,
+    0.945
+   ],
+   "motion": "shuffle",
+   "source": "Cut out of the owner's banner (or logo, for The Cow) with rembg isnet-general-use + manual cleanup (scripts/art/cut.py, finish.py)",
+   "license": "Derived from owner's artwork",
+   "status": "TEMPORARY stand-in \u2014 replace with a full-resolution portrait + cutout (art/ART-REQUESTS.md)",
+   "placement": "World actor layer, anchored at groundPoint (fraction of width/height)",
+   "knownIssues": "Low source resolution (banner native)"
+  },
+  {
+   "id": "resident.goosegt.world",
+   "name": "Goose GT",
+   "file": "public/art/residents/goosegt/world.webp",
+   "dims": [
+    396,
+    340
+   ],
+   "groundPoint": [
+    0.603,
+    0.974
+   ],
+   "motion": "wheels",
+   "source": "Cut out of the owner's banner (or logo, for The Cow) with rembg isnet-general-use + manual cleanup (scripts/art/cut.py, finish.py)",
+   "license": "Derived from owner's artwork",
+   "status": "TEMPORARY stand-in \u2014 replace with a full-resolution portrait + cutout (art/ART-REQUESTS.md)",
+   "placement": "World actor layer, anchored at groundPoint (fraction of width/height)",
+   "knownIssues": "Right wing clipped where it overlapped the octopus"
+  },
+  {
+   "id": "resident.discopus.world",
+   "name": "Discopus",
+   "file": "public/art/residents/discopus/world.webp",
+   "dims": [
+    424,
+    610
+   ],
+   "groundPoint": [
+    0.653,
+    0.992
+   ],
+   "motion": "tentacles",
+   "source": "Cut out of the owner's banner (or logo, for The Cow) with rembg isnet-general-use + manual cleanup (scripts/art/cut.py, finish.py)",
+   "license": "Derived from owner's artwork",
+   "status": "TEMPORARY stand-in \u2014 replace with a full-resolution portrait + cutout (art/ART-REQUESTS.md)",
+   "placement": "World actor layer, anchored at groundPoint (fraction of width/height)",
+   "knownIssues": "Lower-left tentacles were hidden behind the goose car in the banner; small wing fragment"
+  },
+  {
+   "id": "resident.cow.world",
+   "name": "The Cow",
+   "file": "public/art/residents/cow/world.webp",
+   "dims": [
+    182,
+    106
+   ],
+   "groundPoint": [
+    0.445,
+    0.962
+   ],
+   "motion": "feet",
+   "source": "Cut out of the owner's logo (rembg + cleanup)",
+   "license": "Derived from owner's artwork",
+   "status": "TEMPORARY stand-in \u2014 replace with a full-resolution portrait + cutout (art/ART-REQUESTS.md)",
+   "placement": "World actor layer, anchored at groundPoint (fraction of width/height)",
+   "knownIssues": "Low source resolution (banner native)"
+  }
+ ]
+}
