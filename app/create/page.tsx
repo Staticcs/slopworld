@@ -15,6 +15,24 @@ const IDEAS = [
 
 export default function CreatePage() {
   const [offset, setOffset] = useState(0);
+  const [ai, setAi] = useState<{ creature: string; object: string; pitch: string }[] | null>(null);
+  const [source, setSource] = useState<string>("");
+  const [busy, setBusy] = useState(false);
+  const surprise = async () => {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/suggest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "surprise", meter: 60, currentConcept: idea, recentSuggestions: (ai ?? []).map((s) => s.pitch) }) });
+      const data = await res.json();
+      setAi(data.options);
+      setSource(data.source === "ai" ? "Written by AI just now" : "Built-in ideas (AI is off or busy)");
+    } catch {
+      setOffset((o) => (o + 3) % IDEAS.length);
+      setAi(null);
+      setSource("Built-in ideas (offline)");
+    } finally {
+      setBusy(false);
+    }
+  };
   const [idea, setIdea] = useState("");
   const [saved, setSaved] = useState(false);
   useEffect(() => {
@@ -25,7 +43,7 @@ export default function CreatePage() {
     });
     return () => window.cancelAnimationFrame(id);
   }, []);
-  const three = [0, 1, 2].map((i) => IDEAS[(offset + i) % IDEAS.length]);
+  const three = ai ?? [0, 1, 2].map((i) => IDEAS[(offset + i) % IDEAS.length]);
   return (
     <div className="create">
       <header className="create__top">
@@ -45,7 +63,8 @@ export default function CreatePage() {
           ))}
         </div>
         <div className="create__row">
-          <button type="button" className="surprise" onClick={() => setOffset((o) => (o + 3) % IDEAS.length)}>Surprise me</button>
+          <button type="button" className="surprise" onClick={surprise} disabled={busy}>{busy ? "Thinking…" : "Surprise me"}</button>
+          {source && <span className="create__source">{source}</span>}
         </div>
         <label className="create__field">
           <span>Your idea</span>
@@ -58,7 +77,7 @@ export default function CreatePage() {
         </div>
         <p className="create__note">
           The full studio (field locks, rerolls, the Slop Meter, portrait and cutout generation, launch) arrives in Stage 3.
-          Nothing on this page calls an AI model or costs anything.
+          “Surprise me” uses a small text model through OpenRouter when it is switched on, within a daily spending cap; otherwise it shows built-in ideas. Nothing here generates images.
         </p>
       </main>
     </div>
