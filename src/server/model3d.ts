@@ -20,7 +20,8 @@ export const MODEL3D = {
   targetTriangles: 24000,
   textureSize: 1024,
 };
-export const model3dEnabled = () => !!MODEL3D.key();
+// Off unless explicitly switched on: 3D jobs cost fal.ai credit and Vercel function time.
+export const model3dEnabled = () => !!MODEL3D.key() && env("SLOP_3D_ENABLED") === "true";
 
 type FalSubmit = { request_id: string; status_url: string; response_url: string };
 

@@ -13,27 +13,13 @@ type Sheet = "peek" | "half" | "full";
 // evaluated lazily: the preview entry sets this flag after module imports are hoisted
 const isPreview = () => typeof window !== "undefined" && (window as unknown as { __SLOP_PREVIEW__?: boolean }).__SLOP_PREVIEW__ === true;
 
-// Real 3D models arrive from the server as fal.ai finishes them; keep the queue moving while any are pending.
-async function pollModels(eng: World3DEngine, alive: () => boolean) {
-  const started = Date.now();
-  let lastTick = 0;
-  while (alive() && Date.now() - started < 15 * 60 * 1000) {
-    try {
-      const res = await fetch("/api/models", { cache: "no-store" });
-      if (res.ok) {
-        const { enabled, models } = (await res.json()) as { enabled: boolean; models: ModelInfo[] };
-        eng.setModels(models);
-        const pending = models.some((m) => m.status !== "ready" && m.status !== "failed");
-        if (!enabled || !pending) return;
-        if (document.visibilityState === "visible" && Date.now() - lastTick > 25000) {
-          lastTick = Date.now();
-          void fetch("/api/models/tick", { method: "POST" }).catch(() => {});
-        }
-      }
-    } catch {
-      /* offline: cutouts stay */
-    }
-    await new Promise((r) => setTimeout(r, 20000));
+// Load whichever 3D models are already built: one request per visit, no polling, no background jobs.
+async function loadModels(eng: World3DEngine) {
+  try {
+    const res = await fetch("/api/models");
+    if (res.ok) eng.setModels(((await res.json()) as { models: ModelInfo[] }).models);
+  } catch {
+    /* cutouts stay */
   }
 }
 
@@ -111,7 +97,7 @@ export default function WorldScreen() {
       eng.replay();
       setReplaying(true);
       (window as unknown as { __slopEngine: Engine }).__slopEngine = eng;
-      if (use3d && !isPreview()) void pollModels(eng as World3DEngine, () => alive);
+      if (use3d && !isPreview()) void loadModels(eng as World3DEngine);
     })();
     return () => {
       alive = false;
