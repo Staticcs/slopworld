@@ -14,7 +14,13 @@ Nothing below has been decided for you. Items marked **blocking** stop the named
 7. **Vercel**: team/project. No deployment has been made.
 8. **OpenRouter**: API key goes in Vercel env / `.env.local`, never in chat.
 
-## Token launch (Stage 7, all blocking for live launches)
+## Token launch: decided by the owner (2026-12-20)
+- Every slop is a **pump.fun coin paired to `9eiXpuW3pmUW581RpqYf2UnNGmpf3CqqZVtQoYn9pump`** (pump.fun Custom Pairs). This replaces the brief's Raydium CPMM plan.
+- Creator fees go to the creator, paid in the main coin. **Slopworld takes no platform fee** (open question: do you want a fee or fee share?).
+- No dev buy at launch (open question: offer an optional first buy in the main coin?).
+- Main coin must be launched SOL-paired and not in Mayhem Mode to be eligible as a pair.
+
+## Token launch (original brief items, superseded where noted)
 9. Network, main coin mint address and decimals ($SLOP is a working ticker only).
 10. Token supply and allocation per resident; mint and freeze authority policy; metadata mutability.
 11. Launch fee (amount, recipient) and who supplies each side of the pool.

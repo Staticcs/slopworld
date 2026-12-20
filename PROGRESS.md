@@ -10,11 +10,11 @@ _Last updated: 2026-12-20_
 |---|---|---|
 | 1 | Prove the art direction | **Done, awaiting owner approval.** One plaza, eight residents, the encounter, follow mode, profile panel/sheet, Create button. Screenshots in `docs/screens/`. |
 | 2 | Interactive world | **Partly done.** Plaza scene complete (see below). Still to do: six more districts and portals, a walkable-polygon *editor* (only a read-only debug overlay so far), door/spawn editing, The Factory entry flow. |
-| 3 | Creation studio | Not started. `/create` is an honest entry page: banner, prompt, local suggestions, local draft. No model calls. |
+| 3 | Creation studio | **Working v1.** `/create`: Idea → AI character (`character-v1`, editable name/ticker/story) → photoreal transparent portrait (`gpt-image-2.6-sunburst`, max 3 per draft) shown at map size and as the coin image → review → launch. Durable caps: images $5/day and 4 per IP per day, text $2/day. Not yet: field locks, Mutate/Make It Worse, Slop Meter, the separate wide profile scene, accounts. |
 | 4 | Persistence (Supabase) | **Started.** Project `slopworld` (ref `agzayhkypancsnmoguuu`, us-west-1). Schema v1 applied: every table in the brief, uniqueness constraints and RLS. Demo seed loaded (7 districts, 8 residents, 11 relationships, 1 incident, all `is_demo`). `/api/health` reports the connection. Still to do: auth, wallet challenge flow, storage policies, moderation tools, two-account tests. |
 | 5 | Character lives (server sim) | Not started. The client sim is shaped for it: deterministic, fixed-step, script-driven. |
 | 6 | Pages | Not started. |
-| 7 | Token launch | Not started. No network, mint or pool decisions made. |
+| 7 | Token launch | **Built (pump.fun).** Owner chose pump.fun coins paired to main coin `9eiXpuW3pmUW581RpqYf2UnNGmpf3CqqZVtQoYn9pump` via pump.fun Custom Pairs (official `@pump-fun/pump-sdk` 4.3.1, `create_v2` with a pump-coin quote). The creator's wallet signs; the coin address is generated in the browser; the server simulates before signing, relays only an exact create (tested), verifies on-chain, then admits the resident. **Blocked on-chain:** as of 2026-12-20 the main-coin mint does not exist on mainnet, so `/api/pair` reports `waitingForMainCoin`. Launches switch on automatically once it's live (it must be SOL-paired and not Mayhem Mode). No real launch tested yet. |
 | 8 | Vercel handoff | Partly done. Live on Vercel (production), Supabase connected. Remaining: auto-deploy integration, cron/jobs config, rollback guide, preview/production data separation. |
 
 ## Stage 2: what exists
