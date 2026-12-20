@@ -28,6 +28,7 @@ export default function WorldScreen() {
   const [query, setQuery] = useState("");
   const [welcome, setWelcome] = useState(false);
   const [rosterVersion, setRosterVersion] = useState(0);
+  const [hint, setHint] = useState(false);
   const createProps = isPreview() ? { href: "#create", onClick: (e: React.MouseEvent) => { e.preventDefault(); setWelcome(true); } } : { href: "/create" };
 
   useEffect(() => {
@@ -41,6 +42,7 @@ export default function WorldScreen() {
         {
           onSelect: (k) => {
             setSelected(k);
+            if (k) setHint(false);
             try {
               const url = new URL(window.location.href);
               if (k) url.searchParams.set("r", k);
@@ -86,6 +88,21 @@ export default function WorldScreen() {
       engineRef.current = null;
     };
   }, []);
+
+  // one-time hint for first-time visitors; goes away on first tap or after a while
+  useEffect(() => {
+    if (!ready) return;
+    let seen = false;
+    try { seen = localStorage.getItem("slop:hint") === "1"; } catch { /* ignore */ }
+    if (seen) return;
+    const show = window.setTimeout(() => setHint(true), 1200);
+    const hide = window.setTimeout(() => setHint(false), 14000);
+    return () => { window.clearTimeout(show); window.clearTimeout(hide); };
+  }, [ready]);
+  useEffect(() => {
+    if (!selected) return;
+    try { localStorage.setItem("slop:hint", "1"); } catch { /* ignore */ }
+  }, [selected]);
 
   // live "current thought" for the open profile
   useEffect(() => {
@@ -157,8 +174,7 @@ export default function WorldScreen() {
         <nav className="topnav" aria-label="Primary">
           <a href="/" aria-current="page">World</a>
           <button type="button" onClick={() => setListOpen(true)}>Residents</button>
-          <span className="topnav__soon" title="Arrives in Stage 6">Discover</span>
-          <span className="topnav__soon" title="Arrives in Stage 6">News</span>
+          {!isPreview() && <a href="/docs">Docs</a>}
         </nav>
         <div className="topbar__right">
           <button type="button" className="iconbtn only-mobile" onClick={() => setListOpen(true)} aria-label="Search residents and events">
@@ -183,9 +199,15 @@ export default function WorldScreen() {
 
         <div className="status" role="note">
           <span className="status__dot" />
-          <span><b>Replay</b> · seeded demo · not live</span>
+          <span title="A scripted demo scene, not live activity"><b>Demo scene</b> · replay</span>
           {!replaying && <button type="button" onClick={replay}>Watch again</button>}
         </div>
+
+        {hint && !selected && (
+          <button type="button" className="hint" onClick={() => setHint(false)}>
+            <b>Tap a creature</b> to follow it · drag to look around
+          </button>
+        )}
 
         <section className={`feed ${feedOpen ? "is-open" : ""}`} aria-label="Incident feed">
           <button type="button" className="feed__head" onClick={() => setFeedOpen((o) => !o)} aria-expanded={feedOpen}>
@@ -195,7 +217,7 @@ export default function WorldScreen() {
           {feedOpen && (
             <ol className="feed__list">
               {feed.length === 0 && <li className="feed__empty">Quiet on the plaza. Give it a second.</li>}
-              {feed.slice(0, 5).map((f) => (
+              {feed.slice(0, 3).map((f) => (
                 <li key={f.id}>
                   <button type="button" onClick={() => (f.actors[0] ? select(f.actors[0]) : undefined)}>{f.text}</button>
                 </li>
@@ -315,8 +337,8 @@ export default function WorldScreen() {
         <nav className="mobilenav" aria-label="Primary mobile">
           <a href="/" aria-current="page"><Icon name="globe" /><span>World</span></a>
           <a {...createProps} className="mobilenav__create"><Icon name="spark" /><span>Create</span></a>
-          <button type="button" onClick={() => setListOpen(true)}><Icon name="binoculars" /><span>Discover</span></button>
-          <button type="button" onClick={() => setListOpen(true)}><Icon name="more" /><span>More</span></button>
+          <button type="button" onClick={() => setListOpen(true)}><Icon name="users" /><span>Residents</span></button>
+          <a href="/docs"><Icon name="book" /><span>Docs</span></a>
         </nav>
       </main>
 

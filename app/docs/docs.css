@@ -1,0 +1,41 @@
+.docs { position: fixed; inset: 0; overflow: auto; background: var(--space); scroll-behavior: smooth; scroll-padding-top: 80px; }
+.docs__top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 60px; padding: 0 16px; background: rgba(5,7,15,.94); border-bottom: 1px solid var(--line); backdrop-filter: blur(8px); }
+.docs__brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--display); font-weight: 800; font-size: 23px; }
+.docs__brand img { border-radius: 50%; }
+.docs__top nav { display: flex; align-items: center; gap: 4px; }
+.docs__top nav a { padding: 8px 12px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 15px; color: var(--muted); }
+.docs__top nav a[aria-current] { color: var(--text); background: rgba(255,236,214,.07); }
+.docs__top nav a.docs__cta { background: var(--sun); color: var(--ink); font-family: var(--display); font-weight: 800; border-radius: 999px; padding: 9px 16px; margin-left: 6px; }
+.docs__wrap { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px; max-width: 980px; margin: 0 auto; padding: 36px 20px 80px; }
+.docs__toc { position: sticky; top: 96px; align-self: start; display: grid; gap: 2px; }
+.docs__toc a { padding: 8px 10px; border-radius: 10px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: 14.5px; }
+.docs__toc a:hover { color: var(--text); background: rgba(255,236,214,.06); }
+.docs__body { max-width: 680px; font-size: 16.5px; line-height: 1.65; }
+.docs__body h1 { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 5vw, 48px); line-height: 1.04; margin: 0 0 10px; }
+.docs__body .lead { font-size: 19px; color: var(--cream); margin: 0 0 18px; }
+.docs__body section { padding-top: 34px; }
+.docs__body h2 { font-family: var(--display); font-weight: 800; font-size: 28px; line-height: 1.1; margin: 0 0 10px; }
+.docs__body p { margin: 0 0 12px; }
+.docs__body ul, .docs__body ol { margin: 0 0 12px; padding-left: 22px; display: grid; gap: 8px; }
+.docs__body a { color: var(--sun); }
+.aside { padding: 12px 14px; border-radius: 12px; background: rgba(255,236,214,.05); border-left: 3px solid var(--milk); font-size: 15px; }
+.aside.warn { border-left-color: var(--sun-deep); background: rgba(240,106,28,.1); }
+.statusline { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--space-2); border: 1px solid var(--line); font-weight: 600; font-size: 15px; }
+.statusline span { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.statusline.is-open span { background: var(--moss); }
+.statusline.is-wait span { background: var(--sun); }
+.cabox { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--space-2); border: 1px solid var(--line); margin-bottom: 12px; }
+.cabox code { flex: 1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; word-break: break-all; }
+.copybtn { flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,236,214,.07); font-weight: 700; }
+.docs__body details { border-top: 1px solid var(--line); padding: 4px 0; }
+.docs__body details:last-of-type { border-bottom: 1px solid var(--line); }
+.docs__body summary { cursor: pointer; padding: 12px 0; font-weight: 700; min-height: 44px; }
+.docs__body details p { color: var(--muted); }
+.docs__go { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; margin-top: 34px; border-radius: 999px; background: var(--sun); color: var(--ink) !important; font-family: var(--display); font-weight: 800; font-size: 19px; text-decoration: none; }
+@media (max-width: 760px) {
+  .docs__wrap { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 18px 16px 70px; }
+  .docs__toc { position: static; display: flex; overflow-x: auto; gap: 6px; margin: 0 -16px 18px; padding: 0 16px 6px; }
+  .docs__toc a { flex: none; background: rgba(255,236,214,.06); border-radius: 999px; padding: 8px 12px; font-size: 13.5px; }
+  .docs__top nav a:not(.docs__cta):not([aria-current]) { display: none; }
+  .docs__brand { font-size: 20px; }
+}

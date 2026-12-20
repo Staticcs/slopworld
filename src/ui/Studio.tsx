@@ -206,6 +206,7 @@ export default function Studio() {
         <ol className="steps" aria-label="Progress">
           {["Idea", "Character", "Look", "Review", "Live"].map((l, i) => <li key={l} className={step === i + 1 ? "is-on" : step > i + 1 ? "is-done" : ""}>{l}</li>)}
         </ol>
+        <a className="linkbtn" href="/docs#launch">How it works</a>
         {(c || s.idea) && <button type="button" className="linkbtn" onClick={reset}>Start over</button>}
       </header>
 

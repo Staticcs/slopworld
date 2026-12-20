@@ -43,6 +43,11 @@ _Last updated: 2026-12-20_
 
   Load to first frame: 2.2–3.2 s locally. The 200-resident simulation step costs < 4 ms/frame (unit test).
 
+## Site polish (2026-12-20)
+
+- `/docs` added (what it is, explore, create, launch, main coin with copy, fees, safety, FAQ, live launch status from `/api/pair`).
+- Navigation simplified: World / Residents / Docs / Create on desktop and phone; dead "soon" links removed; one-time "tap a creature" hint; shorter feed.
+
 ## Connections (2026-12-20)
 
 - **Supabase:** connected (project `slopworld`). strings-tonybot was paused at the owner's request to free a free-tier slot (restorable).
