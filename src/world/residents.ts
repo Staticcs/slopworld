@@ -20,11 +20,21 @@ export type ResidentDef = {
   home: string;
   relationships: Relationship[];
   idleLines: string[];
-  demo: true;
+  demo: boolean;
+  /** Launched residents: art and token come from the database instead of the bundled cutouts. */
+  spriteUrl?: string;
+  spriteMeta?: SpriteMeta;
+  portraitUrl?: string;
+  ticker?: string;
+  tokenMint?: string;
+  quoteMint?: string;
+  creatorWallet?: string;
+  bio?: string;
 };
 
-type SpriteMeta = { w: number; h: number; anchor: [number, number]; motion: string };
+export type SpriteMeta = { w: number; h: number; anchor: [number, number]; motion?: string };
 export const SPRITES = sprites as unknown as Record<string, SpriteMeta>;
+export const metaFor = (d: ResidentDef): SpriteMeta => d.spriteMeta ?? SPRITES[d.sprite];
 
 export const RESIDENTS: ResidentDef[] = [
   {
@@ -105,7 +115,33 @@ export const RESIDENTS: ResidentDef[] = [
   },
 ];
 
-export const byId = (id: string) => RESIDENTS.find((r) => r.id === id);
+const LAUNCHED: ResidentDef[] = [];
+/** Register launched residents loaded from the database (idempotent). */
+export function addLaunched(defs: ResidentDef[]) {
+  for (const d of defs) if (!LAUNCHED.find((x) => x.id === d.id) && !RESIDENTS.find((x) => x.id === d.id)) LAUNCHED.push(d);
+}
+export const allResidents = () => [...LAUNCHED, ...RESIDENTS];
+export const byId = (id: string) => RESIDENTS.find((r) => r.id === id) ?? LAUNCHED.find((r) => r.id === id);
+
+/** Shape returned by /api/residents → a ResidentDef the world can render. */
+export type LaunchedRow = {
+  slug: string; name: string; fusion: string; occupation: string | null; voice: string | null; bio: string | null;
+  ticker: string | null; token_mint: string; quote_mint: string | null; creator_wallet: string | null;
+  sprite_url: string; sprite_meta: SpriteMeta; portrait_url: string | null; height_world: number; motion: Motion;
+  current_thought: string | null; home_location: string | null;
+};
+const HOME_NAME: Record<string, string> = { "slop-city": "Slop City", "the-factory": "The Factory", "the-trenches": "The Trenches", "slop-prison": "Slop Prison", "the-mansion": "The Mansion", "the-void": "The Void", "the-graveyard": "The Graveyard" };
+const SPEED: Record<Motion, number> = { wheels: 90, feet: 60, hover: 55, hop: 75, shuffle: 40, tentacles: 36 };
+export function fromRow(r: LaunchedRow): ResidentDef {
+  const thought = r.current_thought || "New in town.";
+  return {
+    id: r.slug, name: r.name, fusion: r.fusion, occupation: r.occupation ?? "New arrival", voice: r.voice ?? "", thought,
+    sprite: r.slug, heightWorld: Math.max(80, Math.min(200, r.height_world || 130)), motion: r.motion, speed: SPEED[r.motion] ?? 60,
+    home: HOME_NAME[r.home_location ?? ""] ?? "Slop City", relationships: [], idleLines: [thought, "Still getting my bearings.", `Has anyone seen ${r.ticker ? "$" + r.ticker : "my coin"}?`],
+    demo: false, spriteUrl: r.sprite_url, spriteMeta: r.sprite_meta, portraitUrl: r.portrait_url ?? undefined,
+    ticker: r.ticker ?? undefined, tokenMint: r.token_mint, quoteMint: r.quote_mint ?? undefined, creatorWallet: r.creator_wallet ?? undefined, bio: r.bio ?? undefined,
+  };
+}
 
 export type Incident = { id: string; title: string; body: string; participants: string[]; place: string; demo: true };
 

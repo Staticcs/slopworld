@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { WorldEngine } from "@/world/engine";
 import type { FeedItem } from "@/world/sim";
-import { INCIDENTS, RESIDENTS, byId } from "@/world/residents";
+import { INCIDENTS, allResidents, addLaunched, byId, fromRow, type LaunchedRow, type ResidentDef } from "@/world/residents";
 import { ASSETS } from "@/world/assets";
 import { Icon } from "./Icon";
 
@@ -27,6 +27,7 @@ export default function WorldScreen() {
   const [copied, setCopied] = useState(false);
   const [query, setQuery] = useState("");
   const [welcome, setWelcome] = useState(false);
+  const [rosterVersion, setRosterVersion] = useState(0);
   const createProps = isPreview() ? { href: "#create", onClick: (e: React.MouseEvent) => { e.preventDefault(); setWelcome(true); } } : { href: "/create" };
 
   useEffect(() => {
@@ -60,6 +61,19 @@ export default function WorldScreen() {
       eng.debug = params.get("debug") === "1";
       await eng.mount(hostRef.current, overlayRef.current);
       if (!alive) return;
+      // launched residents (real pump.fun coins) join the demo cast
+      try {
+        const res = await fetch("/api/residents");
+        if (res.ok) {
+          const { residents } = (await res.json()) as { residents: LaunchedRow[] };
+          const defs = residents.filter((x) => x.sprite_url && x.sprite_meta).map(fromRow);
+          addLaunched(defs);
+          await eng.addResidents(defs);
+          if (alive) setRosterVersion((v) => v + 1);
+        }
+      } catch {
+        /* demo cast still works offline */
+      }
       const r = params.get("r");
       if (r) eng.select(r, true);
       eng.replay();
@@ -114,10 +128,13 @@ export default function WorldScreen() {
   };
 
   const def = selected ? byId(selected.split("#")[0]) : undefined;
+  const art = (d: ResidentDef) => d.spriteUrl ?? ASSETS.resident(d.sprite);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return RESIDENTS.filter((r) => !q || `${r.name} ${r.fusion} ${r.occupation}`.toLowerCase().includes(q));
-  }, [query]);
+    return allResidents().filter((r) => !q || `${r.name} ${r.fusion} ${r.occupation} ${r.ticker ?? ""}`.toLowerCase().includes(q));
+    // rosterVersion changes when launched residents arrive
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, rosterVersion]);
   const inc = incident ? INCIDENTS.find((i) => i.id === incident) : undefined;
 
   const copyLink = async () => {
@@ -232,8 +249,8 @@ export default function WorldScreen() {
             </div>
             <button type="button" className="panel__close" onClick={() => select(null)} aria-label="Close profile"><Icon name="close" /></button>
             <div className="portrait" style={{ backgroundImage: `url(${ASSETS.portraitBackdrop})` }}>
-              <img src={ASSETS.resident(def.sprite)} alt={`${def.name}, a ${def.fusion}`} />
-              <span className="tag">Stand-in cutout · from banner</span>
+              <img src={art(def)} alt={`${def.name}, a ${def.fusion}`} />
+              <span className="tag">{def.demo ? "Demo resident · stand-in cutout" : def.ticker ? `$${def.ticker} · on pump.fun` : "Launched"}</span>
             </div>
             <div className="panel__body">
               <p className="kicker">{def.fusion}</p>
@@ -252,7 +269,7 @@ export default function WorldScreen() {
                       return (
                         <li key={r.with}>
                           <button type="button" className={`rel rel--${r.kind}`} onClick={() => select(r.with)}>
-                            <img src={o ? ASSETS.resident(o.sprite) : ""} alt="" />
+                            <img src={o ? art(o) : ""} alt="" />
                             <span>
                               <b>{o?.name}</b>
                               <small>{r.kind} · {r.note}</small>
@@ -277,7 +294,20 @@ export default function WorldScreen() {
                   <button type="button" className="btn" onClick={copyLink}><Icon name="link" /> {copied ? "Copied" : "Copy link"}</button>
                 </div>
               </div>
-              <p className="fineprint">Demo resident. Not launched, no token, nothing here is financial.</p>
+              {def.tokenMint ? (
+                <div className="token">
+                  <h3>Coin</h3>
+                  <p><b>${def.ticker}</b> on pump.fun, paired to <span className="mono" title={def.quoteMint}>{def.quoteMint?.slice(0, 4)}…{def.quoteMint?.slice(-4)}</span></p>
+                  <p className="mono small" title={def.tokenMint}>{def.tokenMint}</p>
+                  <div className="row">
+                    <a className="btn" href={`https://pump.fun/coin/${def.tokenMint}`} target="_blank" rel="noreferrer">View on pump.fun</a>
+                    <button type="button" className="btn" onClick={() => navigator.clipboard?.writeText(def.tokenMint!).catch(() => {})}>Copy CA</button>
+                  </div>
+                  <p className="fineprint">Created by {def.creatorWallet?.slice(0, 4)}…{def.creatorWallet?.slice(-4)}. The character’s story never depends on the coin’s price. Not financial advice.</p>
+                </div>
+              ) : (
+                <p className="fineprint">Demo resident. Not launched, no token, nothing here is financial.</p>
+              )}
             </div>
           </aside>
         )}
@@ -305,8 +335,8 @@ export default function WorldScreen() {
               {filtered.map((r) => (
                 <li key={r.id}>
                   <button type="button" onClick={() => select(r.id)}>
-                    <img src={ASSETS.resident(r.sprite)} alt="" />
-                    <span><b>{r.name}</b><small>{r.fusion} · {r.occupation}</small></span>
+                    <img src={art(r)} alt="" />
+                    <span><b>{r.name}{r.ticker ? ` · $${r.ticker}` : ""}</b><small>{r.fusion} · {r.occupation}</small></span>
                     <Icon name="follow" />
                   </button>
                 </li>
@@ -354,7 +384,7 @@ export default function WorldScreen() {
                 const r = byId(p)!;
                 return (
                   <button key={p} type="button" onClick={() => { setIncident(null); select(p); }}>
-                    <img src={ASSETS.resident(r.sprite)} alt="" />
+                    <img src={art(r)} alt="" />
                     <span>{r.name}</span>
                   </button>
                 );

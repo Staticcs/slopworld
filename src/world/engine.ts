@@ -4,7 +4,7 @@
 import { Application, Container, Graphics, ImageSource, Sprite, Texture } from "pixi.js";
 import { Camera } from "./camera";
 import { BRIDGE_RAIL, NAV, PADS, PATHS, PATH_W, PLAZA, WATERFALL, WORLD } from "./map";
-import { SPRITES } from "./residents";
+import { metaFor, type ResidentDef } from "./residents";
 import { Sim, type Actor, type FeedItem } from "./sim";
 import { ASSETS } from "./assets";
 
@@ -38,6 +38,7 @@ const TINES = { x: 0.86, y: 0.86 };
 async function loadTexture(url: string, mip = true): Promise<Texture> {
   const img = new Image();
   img.decoding = "async";
+  if (/^https?:/.test(url) && !url.startsWith(window.location.origin)) img.crossOrigin = "anonymous"; // WebGL needs CORS for storage URLs
   img.src = url;
   await img.decode();
   return new Texture({ source: new ImageSource({ resource: img, autoGenerateMipmaps: mip, scaleMode: "linear" }) });
@@ -139,38 +140,8 @@ export class WorldEngine {
     this.actors.addChild(rail);
 
     // residents
-    const texCache = new Map<string, Texture>();
-    for (const a of this.sim.actors) {
-      const key = a.def.sprite;
-      if (!texCache.has(key)) texCache.set(key, await loadTexture(ASSETS.resident(key)));
-      const meta = SPRITES[key];
-      const sprite = new Sprite(texCache.get(key)!);
-      sprite.anchor.set(meta.anchor[0], meta.anchor[1]);
-      const scale = a.def.heightWorld / meta.h;
-      sprite.scale.set(scale);
-      const body = new Container();
-      body.addChild(sprite);
-      const root = new Container();
-      root.addChild(body);
-      const shadow = new Sprite(shadowTex);
-      shadow.anchor.set(0.5);
-      const sw = meta.w * scale * 0.8;
-      shadow.width = sw;
-      shadow.height = sw * 0.32;
-      this.shadows.addChild(shadow);
-      this.actors.addChild(root);
-      const v: ActorView = { actor: a, root, body, sprite, shadow, faces: FACES[key] ?? 1, flip: FACES[key] === -1 ? -1 : 1, hBase: a.def.heightWorld };
-      if (key === "shrimplift") {
-        const cube = new Sprite(this.cubeTex);
-        cube.anchor.set(0.5, 1);
-        cube.scale.set(0.34);
-        cube.visible = false;
-        body.addChild(cube);
-        cube.position.set((TINES.x - meta.anchor[0]) * meta.w * scale, (TINES.y - meta.anchor[1]) * meta.h * scale);
-        v.cube = cube;
-      }
-      this.views.set(a.key, v);
-    }
+    for (const a of this.sim.actors) await this.addView(a, shadowTex);
+    this.shadowTex = shadowTex;
 
     this.bindInput();
     const resize = () => {
@@ -185,6 +156,61 @@ export class WorldEngine {
     this.app.ticker.add((t) => this.tick(t.deltaMS / 1000));
     this.ready = true;
     this.ev.onReady?.();
+  }
+
+
+  private texCache = new Map<string, Promise<Texture>>();
+  private shadowTex!: Texture;
+
+  private tex(url: string) {
+    if (!this.texCache.has(url)) this.texCache.set(url, loadTexture(url));
+    return this.texCache.get(url)!;
+  }
+
+  private async addView(a: Actor, shadowTex: Texture) {
+    const key = a.def.sprite;
+    const meta = metaFor(a.def);
+    const sprite = new Sprite(await this.tex(a.def.spriteUrl ?? ASSETS.resident(key)));
+    sprite.anchor.set(meta.anchor[0], meta.anchor[1]);
+    const scale = a.def.heightWorld / meta.h;
+    sprite.scale.set(scale);
+    const body = new Container();
+    body.addChild(sprite);
+    const root = new Container();
+    root.addChild(body);
+    const shadow = new Sprite(shadowTex);
+    shadow.anchor.set(0.5);
+    this.shadows.addChild(shadow);
+    this.actors.addChild(root);
+    const faces = FACES[key] ?? 1;
+    const v: ActorView = { actor: a, root, body, sprite, shadow, faces, flip: faces, hBase: a.def.heightWorld };
+    if (key === "shrimplift") {
+      const cube = new Sprite(this.cubeTex);
+      cube.anchor.set(0.5, 1);
+      cube.scale.set(0.34);
+      cube.visible = false;
+      body.addChild(cube);
+      cube.position.set((TINES.x - meta.anchor[0]) * meta.w * scale, (TINES.y - meta.anchor[1]) * meta.h * scale);
+      v.cube = cube;
+    }
+    this.views.set(a.key, v);
+  }
+
+  /** Launched residents arrive through The Factory road (west edge) and wander in. */
+  async addResidents(defs: ResidentDef[]) {
+    if (!this.ready) return;
+    const gate = NAV.find((n) => n.tag === "edge:west") ?? NAV[0];
+    for (const def of defs) {
+      if (this.views.has(def.id)) continue;
+      this.sim.spawn(def, { x: gate.x + 40, y: gate.y }, def.id, false);
+      const a = this.sim.get(def.id)!;
+      a.idleUntil = this.sim.time + Math.random() * 2;
+      try {
+        await this.addView(a, this.shadowTex);
+      } catch {
+        this.sim.actors = this.sim.actors.filter((x) => x !== a); // broken image URL: skip, never crash the world
+      }
+    }
   }
 
   // ---------- camera ----------
@@ -325,7 +351,7 @@ export class WorldEngine {
     let best: string | null = null, by = -Infinity;
     for (const v of this.views.values()) {
       if (!v.root.visible) continue;
-      const a = v.actor, meta = SPRITES[a.def.sprite];
+      const a = v.actor, meta = metaFor(a.def);
       const s = a.def.heightWorld / meta.h;
       const wpx = meta.w * s, hpx = meta.h * s;
       const x0 = a.x - meta.anchor[0] * wpx, y0 = a.y - meta.anchor[1] * hpx;
@@ -444,7 +470,7 @@ export class WorldEngine {
     v.body.scale.set(v.flip * sx, sy);
     if (v.cube) v.cube.visible = a.carrying;
     // shadow follows the feet; hoverers cast a smaller, softer shadow that breathes with altitude
-    const meta = SPRITES[a.def.sprite];
+    const meta = metaFor(a.def);
     const footShift = a.def.motion === "hover" ? 0 : 0;
     v.shadow.position.set(a.x + footShift, a.y + 2);
     const hk = a.def.motion === "hover" ? 0.55 - (lift - 26) * 0.01 : 1 + bob * 0.004;
@@ -468,7 +494,7 @@ export class WorldEngine {
     if (!this.selected) return;
     const v = this.views.get(this.selected);
     if (!v || !v.root.visible) return;
-    const a = v.actor, meta = SPRITES[a.def.sprite];
+    const a = v.actor, meta = metaFor(a.def);
     const w = meta.w * (a.def.heightWorld / meta.h) * 0.55 + (this.reducedMotion ? 0 : Math.sin(t * 4) * 3);
     this.ring.ellipse(a.x, a.y + 2, w, w * 0.32).stroke({ width: 3 / this.cam.zoom + 1.5, color: 0xffa23a, alpha: 0.95 });
     this.ring.ellipse(a.x, a.y + 2, w + 8, w * 0.32 + 4).stroke({ width: 1.5, color: 0xfff1dc, alpha: 0.5 });
